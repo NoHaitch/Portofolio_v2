@@ -1,8 +1,10 @@
 'use client'
 
+import { Fragment } from 'react'
 import { Reply, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SourceCitation } from '@/components/chat/source-citation'
+import { getCitations } from '@/lib/assistant/citations'
 import { groupMessages } from '@/lib/chat/group-messages'
 import { getReplyPreview } from '@/lib/chat/reply-preview'
 import type { ChatMessage } from '@/lib/chat/types'
@@ -27,15 +29,27 @@ function senderName(message: ChatMessage, role: 'guest' | 'admin', labels: Threa
 }
 
 function AssistantText({ message, locale }: { message: ChatMessage; locale: Locale }) {
-  const parts = message.text.split(/(\[\d+\])/g)
+  const citations = getCitations(message.text)
+  let position = 0
   return (
     <p className="text-left text-sm break-words whitespace-pre-wrap">
-      {parts.map((part, index) => {
-        const citation = /^\[(\d+)\]$/.exec(part)
-        const source = citation ? message.sources?.[Number(citation[1]) - 1] : undefined
-        if (!source) return part
-        return <SourceCitation key={index} source={source} locale={locale} />
+      {citations.map((citation) => {
+        const preceding = message.text.slice(position, citation.start)
+        position = citation.end
+        const sources = citation.indices.map((index) => message.sources?.[index - 1])
+        return (
+          <Fragment key={citation.start}>
+            {preceding}
+            {sources.every((source) => source !== undefined)
+              ? sources.map(
+                  (source, index) =>
+                    source && <SourceCitation key={index} source={source} locale={locale} />,
+                )
+              : citation.text}
+          </Fragment>
+        )
       })}
+      {message.text.slice(position)}
     </p>
   )
 }

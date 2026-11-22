@@ -156,4 +156,31 @@ describe('chat message grouping', () => {
     expect(markup).not.toContain('>Unread</p>')
     expect(markup).not.toContain('>[1]<')
   })
+
+  it('renders each source in grouped and adjacent citations', () => {
+    const ai: ChatMessage = {
+      id: 'ai',
+      sender: 'assistant',
+      text: 'Grouped [1, 2] and adjacent [1][2]. Unknown [1, 3].',
+      createdAt: new Timestamp(200, 0),
+      sources: [
+        { title: 'Profile', href: '/about', kind: 'profile' },
+        { title: 'Projects', href: '/work/projects', kind: 'project' },
+      ],
+    }
+    const markup = renderToStaticMarkup(
+      createElement(MessageThread, {
+        messages: [ai],
+        role: 'guest',
+        locale: 'id',
+        labels,
+        canReply: false,
+        onReply: vi.fn(),
+      }),
+    )
+    expect(markup.match(/aria-label="View source: Profile"/g)).toHaveLength(2)
+    expect(markup.match(/aria-label="View source: Projects"/g)).toHaveLength(2)
+    expect(markup).toContain('href="/id/work/projects"')
+    expect(markup).toContain('[1, 3]')
+  })
 })

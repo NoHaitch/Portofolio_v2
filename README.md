@@ -47,6 +47,9 @@ The archive state is stored in the URL, and both archive pages are available fro
 The public chat widget uses anonymous Firebase Authentication and Firestore to keep a conversation visible to both the visitor and Francisco's admin inbox.
 A server-side Gemini assistant answers questions about Francisco using approved portfolio content, while visitors can also ask Francisco directly.
 AI answers are identified, may be inaccurate, and include compact source references when available.
+Single, adjacent, and grouped citations each link to the corresponding portfolio sources.
+For broad questions, the assistant is instructed to summarize themes and use a few examples rather than list every item.
+The project catalog supplies counts derived from project fields, which can overlap.
 Unanswered questions and service failures are flagged for human follow-up, and Francisco can reply in the same conversation.
 The separate owner-only AI playground tests the same retrieval and guardrail pipeline.
 The Work article renderer supports GitHub Flavored Markdown tables and keeps wide tables horizontally scrollable.

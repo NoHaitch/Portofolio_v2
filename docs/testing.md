@@ -35,16 +35,17 @@ Current coverage:
 - `i18n.test.ts` checks `isLocale` and `getLocalePath`, including swapping an existing locale prefix and not stripping paths such as `/identity`.
 - `i18n.test.ts` also checks that every locale has exactly the same message structure as English, contains no empty strings, and never uses the em dash.
 - `utils.test.ts` checks the `cn` class merging helper.
-- `ai-markdown.test.ts` checks that assistant Markdown renders headings, emphasis, code, and lists.
+- `ai-markdown.test.ts` checks assistant Markdown formatting and grouped citation links in the playground.
 - `assistant-retrieval.test.ts` covers retrieval ranking, broad project catalog priority, chunking, and grounded prompt formatting.
-- `assistant-knowledge.test.ts` checks retrieval of profile facts, ITB education, specializations, individual courses, GCI training, broad project questions, and the portfolio page guide, as well as approved transcript exclusions.
-- `assistant-guardrails.test.ts` exercises input, context, and output checks with mocked model responses, plus the assistant's deterministic greeting and capability replies.
+- `assistant-knowledge.test.ts` checks retrieval of profile facts, ITB education, specializations, individual courses, GCI training, broad project questions, and the portfolio page guide, as well as project field counts and approved transcript exclusions.
+- `assistant-guardrails.test.ts` exercises input, context, and output checks with mocked model responses, including grouped citation validation and broad-answer instructions, plus the assistant's deterministic greeting and capability replies.
 - `assistant-route.test.ts` checks owner authentication, request validation, and fail-closed behavior.
 - `assistant-rate-limit.test.ts` checks the rolling hourly boundary with a mocked Firestore transaction.
 - `public-assistant.test.ts` covers ownership, duplicate requests, both public caps, rollover, provider failure, human handoff, and late responses using a mocked Firestore transaction.
 - `public-assistant-route.test.ts` covers public authentication, input validation, ownership failures, and fail-closed store errors.
 - `work.test.ts` validates project and activity content, unique slugs, and image references.
 - `chat.test.ts`, `chat-thread.test.ts`, and `chat-receipts.test.ts` cover message validation, grouping, replies, inbox search, and read receipts.
+- `chat-thread.test.ts` also checks grouped citation links and missing-source behavior in rendered assistant messages.
 - `chat-close-route.test.ts` covers guest authentication, conversation ownership, successful retries, and Firestore errors for the New chat close endpoint.
 
 The message structure check is the main guard for translations.
@@ -73,6 +74,7 @@ Current coverage:
 - `responsive.spec.ts` also covers the burger menu (open, Escape to close, navigate, language select inside the menu) and that the desktop nav shows no burger.
 - `work.spec.ts` checks the recent homepage lists, eight-item archive pagination, search, category and multi-select project filters, unavailable filter options, the filtered empty state, unified project tag order and deduplication, date sorting, selected detail pages, the timestamped graduation video embed, and the Smart Posture Corrector tables.
 - Live AI responses, tooltip behavior, chat timestamps, and Firebase-backed guest/admin chat are not covered by automated end-to-end tests because they require Firebase project configuration and live authentication.
+  Citation rendering and validation are tested with mocked sources and model responses, not live Gemini answers.
 - The public assistant transaction tests use a mock, not the Firestore emulator or deployed rules.
   Before release, test visitor ownership, spoofed assistant messages, read receipts, owner replies, human handoff, and limits against an isolated Firebase project with the published rules.
 - `assistant-auth.spec.ts` verifies that the AI server route rejects unauthenticated requests.

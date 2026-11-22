@@ -6,6 +6,7 @@ import {
   UNKNOWN,
   type GuardModel,
 } from '@/lib/assistant/guardrails'
+import { buildKnowledgeBase } from '@/lib/assistant/corpus'
 import type { KnowledgeChunk } from '@/lib/assistant/retrieval'
 
 const knowledge: KnowledgeChunk[] = [
@@ -86,6 +87,40 @@ describe('assistant guardrails', () => {
     expect(model).toHaveBeenCalledTimes(4)
   })
 
+  it('guides broad answers toward overviews while allowing requested detail', async () => {
+    const model = modelReturning(
+      '{"allowed":true,"retrievalQuery":"raft"}',
+      '{"relevant":true}',
+      'Francisco built a Raft implementation. [1]',
+      '{"approved":true,"answered":true}',
+    )
+    await answerWithGuardrails('What has Francisco built?', [], knowledge, model)
+
+    const instruction = model.mock.calls[2][0]
+    expect(instruction).toContain('broad questions')
+    expect(instruction).toContain('explicitly asks for a full list or more detail')
+  })
+
+  it('supplies the project overview to generation for the suggested project question', async () => {
+    const model = modelReturning(
+      '{"allowed":true,"retrievalQuery":"Francisco projects"}',
+      '{"relevant":true}',
+      'His published projects span software engineering and artificial intelligence. [1]',
+      '{"approved":true,"answered":true}',
+    )
+    const result = await answerWithGuardrails(
+      'What projects has he built?',
+      [],
+      buildKnowledgeBase(),
+      model,
+    )
+
+    expect(result.outcome).toBe('answered')
+    expect(result.sources[0].id).toBe('project-catalog')
+    expect(model.mock.calls[2][1]).toContain('Project field counts:')
+    expect(model.mock.calls[2][1]).toContain('A project can belong to more than one field')
+  })
+
   it('blocks an answer rejected by the output guard', async () => {
     const model = modelReturning(
       '{"allowed":true,"retrievalQuery":"raft"}',
@@ -135,6 +170,28 @@ describe('assistant guardrails', () => {
       BLOCKED_RESPONSE,
     )
     expect(model).toHaveBeenCalledTimes(3)
+  })
+
+  it('accepts grouped citations only when every referenced source exists', async () => {
+    const valid = modelReturning(
+      '{"allowed":true,"retrievalQuery":"raft piano"}',
+      '{"relevant":true}',
+      'Francisco built software and enjoys piano. [1, 2]',
+      '{"approved":true,"answered":true}',
+    )
+    expect(
+      (await answerWithGuardrails('What does Francisco do?', [], knowledge, valid)).outcome,
+    ).toBe('answered')
+
+    const invalid = modelReturning(
+      '{"allowed":true,"retrievalQuery":"raft piano"}',
+      '{"relevant":true}',
+      'Francisco built software. [1] More details. [1, 3]',
+    )
+    expect(
+      (await answerWithGuardrails('What does Francisco do?', [], knowledge, invalid)).text,
+    ).toBe(BLOCKED_RESPONSE)
+    expect(invalid).toHaveBeenCalledTimes(3)
   })
 
   it('fails closed when guard output is malformed', async () => {

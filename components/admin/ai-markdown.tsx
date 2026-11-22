@@ -1,5 +1,6 @@
 import ReactMarkdown, { type Components } from 'react-markdown'
 import { SourceCitation } from '@/components/chat/source-citation'
+import { getCitations } from '@/lib/assistant/citations'
 import type { RetrievedChunk } from '@/lib/assistant/retrieval'
 import type { Locale } from '@/lib/i18n/types'
 
@@ -65,7 +66,16 @@ export function AiMarkdown({
   sources?: RetrievedChunk[]
   locale?: Locale
 }) {
-  const citedContent = content.replace(/\[(\d+)\]/g, '[$1](#rag-source-$1)')
+  let position = 0
+  let citedContent = ''
+  for (const citation of getCitations(content)) {
+    citedContent += content.slice(position, citation.start)
+    citedContent += citation.indices.every((index) => sources[index - 1])
+      ? citation.indices.map((index) => `[${index}](#rag-source-${index})`).join('')
+      : citation.text
+    position = citation.end
+  }
+  citedContent += content.slice(position)
   const citationComponents: Components = {
     ...components,
     a: ({ href, children }) => {

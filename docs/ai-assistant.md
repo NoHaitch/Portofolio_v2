@@ -82,6 +82,7 @@ Starting a new chat or refreshing clears them.
 The corpus is built on the server from the public assistant profile and approved education knowledge, project and activity Markdown, and English experience and education entries.
 The education knowledge includes approved transcript details as individually retrievable sections; the original transcript is not published.
 The corpus also builds a project catalog from every published project summary and a concise guide to the site's main pages.
+The catalog includes field counts calculated from project metadata; projects may belong to multiple fields, so those counts overlap.
 These indexes are derived from the site's source content so project descriptions are not maintained twice.
 See [assistant knowledge](../content/assistant/README.md) for authoring guidance.
 Content is split into passages and ranked by BM25-style keyword scoring, without embeddings or a vector database.
@@ -90,8 +91,12 @@ The top five matching passages are used when they pass the relevance check.
 Matching is based on English-oriented keywords, so synonyms, other languages, and short follow-ups may not retrieve the right information.
 Source text is sent to Gemini as part of the request and must contain only approved public information.
 Common greetings and basic questions about the assistant's identity or capabilities receive a short predefined response without a Gemini request.
+For broad questions, the model is instructed to summarize main themes and use at most three examples unless more detail or a full list is requested.
+This is a probabilistic instruction, not a hard limit on model output.
 
 Answers can include source icons.
+Single citations such as `[1]`, adjacent citations such as `[1][2]`, and grouped citations such as `[1, 2]` each link to their corresponding sources.
+Unknown citation groups remain visible as text in stored messages, and new answers with out-of-range references are rejected.
 Hover or focus an icon to preview the truncated source title, or open its linked portfolio page.
 Select the icon to open the source in a new tab; the same control is used in the public chat and playground.
 The links point to related portfolio pages and do not necessarily display every detail of the assistant profile or education knowledge.

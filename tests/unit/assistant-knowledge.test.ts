@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildKnowledgeBase } from '@/lib/assistant/corpus'
 import { retrieve } from '@/lib/assistant/retrieval'
+import { getItems } from '@/lib/work'
 
 describe('knowledge base retrieval', () => {
   const knowledge = buildKnowledgeBase()
@@ -39,6 +40,16 @@ describe('knowledge base retrieval', () => {
     expect(catalog).toBeDefined()
     expect(catalog?.text).toContain('Raft Consensus Algorithm')
     expect(catalog?.text).toContain('portfolio')
+  })
+
+  it('provides accurate project field counts and explains overlapping fields', () => {
+    const projects = getItems('projects')
+    const catalog = knowledge.find((source) => source.id === 'project-catalog')
+    const field = 'Artificial Intelligence'
+    const count = projects.filter((project) => project.fields.includes(field)).length
+
+    expect(catalog?.text).toContain(`${field}: ${count}`)
+    expect(catalog?.text).toContain('A project can belong to more than one field')
   })
 
   it('retrieves a guide to the portfolio pages', () => {

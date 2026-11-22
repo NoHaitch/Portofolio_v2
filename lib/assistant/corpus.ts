@@ -75,6 +75,17 @@ export function buildKnowledgeBase(): KnowledgeChunk[] {
   }
 
   const projects = getItems('projects')
+  const projectFields = new Map<string, number>()
+  for (const project of projects) {
+    for (const field of new Set(project.fields)) {
+      projectFields.set(field, (projectFields.get(field) ?? 0) + 1)
+    }
+  }
+  const fieldCounts = [...projectFields]
+    .sort(([fieldA, countA], [fieldB, countB]) => countB - countA || fieldA.localeCompare(fieldB))
+    .map(([field, count]) => `${field}: ${count}`)
+    .join('; ')
+
   chunks.push({
     id: 'project-catalog',
     title: "Francisco's project catalog",
@@ -82,6 +93,7 @@ export function buildKnowledgeBase(): KnowledgeChunk[] {
     href: '/work/projects',
     text: [
       `Complete catalog of ${projects.length} projects published on Francisco's portfolio. Browse the project archive at /work/projects.`,
+      `Project field counts: ${fieldCounts}. A project can belong to more than one field, so the counts overlap and do not add up to the total.`,
       ...projects.map(
         (project) =>
           `${project.title}: ${project.summary} Categories: ${project.category}. Technologies: ${project.tags.join(', ') || 'not listed'}.`,

@@ -39,6 +39,28 @@ describe('AiMarkdown', () => {
     expect(markup).toContain('href="/id/about"')
     expect(markup).toContain('aria-label="View source: Francisco profile"')
     expect(markup).toContain('lucide-external-link')
-    expect(markup).toContain('Missing source 2')
+    expect(markup).toContain('Missing source [2]')
+  })
+
+  it('renders grouped citations as separate source links', () => {
+    const markup = renderToStaticMarkup(
+      createElement(AiMarkdown, {
+        content: 'Grouped [1,2, 1] and adjacent [1][2]. Unknown [1, 3].',
+        sources: [
+          { id: 'a', title: 'Profile', href: '/about', kind: 'profile', text: '', score: 1 },
+          {
+            id: 'b',
+            title: 'Projects',
+            href: '/work/projects',
+            kind: 'project',
+            text: '',
+            score: 1,
+          },
+        ],
+      }),
+    )
+    expect(markup.match(/aria-label="View source: Profile"/g)).toHaveLength(3)
+    expect(markup.match(/aria-label="View source: Projects"/g)).toHaveLength(2)
+    expect(markup).toContain('[1, 3]')
   })
 })

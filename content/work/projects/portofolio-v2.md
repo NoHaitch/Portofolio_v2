@@ -88,6 +88,7 @@ The public assistant and owner-only AI playground call server-side routes rather
 The server builds its knowledge corpus from approved profile and education information, published project and activity Markdown, and English experience content.
 It retrieves relevant passages using BM25-style keyword scoring, without embeddings or a vector database.
 For broad project-list questions, the retriever prioritizes a catalog assembled from the published project summaries.
+The catalog also includes project counts by field, with overlapping fields identified explicitly.
 
 ```text
 Persisted visitor question -> authenticated server route -> verify chat ownership
@@ -99,6 +100,8 @@ Persisted visitor question -> authenticated server route -> verify chat ownershi
 
 The assistant is intended to answer questions about my portfolio, not general-purpose requests.
 Input, context, and output checks constrain responses to the retrieved information, and answer citations link to related portfolio pages.
+For broad questions, the model is instructed to summarize themes and give a few examples instead of listing every item.
+Both single and grouped citations can link to their corresponding sources.
 Visitor requests are limited per anonymous identity and globally in a rolling hour.
 If the assistant cannot answer safely or a service fails, the conversation is flagged for human follow-up.
 The owner playground uses the same retrieval and guardrail pipeline with its own owner-only rate limit.
